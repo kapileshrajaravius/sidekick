@@ -1,0 +1,53 @@
+name: Sidekick
+
+on:
+  schedule:
+    - cron: "*/5 * * * *" # every 5 minutes (GitHub sometimes runs late)
+  workflow_dispatch: # "Run workflow" button for testing
+
+# never run two passes at once
+concurrency:
+  group: sidekick
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci --omit=dev
+
+      - name: Cache browser
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install browser
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Install browser system libs
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
+      - name: Run Sidekick
+        run: npm run once
+        env:
+          GOOGLE_TOKEN: ${{ secrets.GOOGLE_TOKEN }}
+          HACKCLUB_AI_KEY: ${{ secrets.HACKCLUB_AI_KEY }}
+          HACKCLUB_SEARCH_KEY: ${{ secrets.HACKCLUB_SEARCH_KEY }}
+          MY_PHONE: ${{ secrets.MY_PHONE }}
+          TIMEZONE: ${{ vars.TIMEZONE || 'America/Chicago' }}
+          MODEL: ${{ vars.MODEL }}
+          LIGHT_MODEL: ${{ vars.LIGHT_MODEL }}
+          MORNING_BRIEF_HOUR: ${{ vars.MORNING_BRIEF_HOUR || '7' }}
+          SCAN_EMAIL: ${{ vars.SCAN_EMAIL || 'on' }}
