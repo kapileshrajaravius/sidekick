@@ -1,0 +1,24 @@
+{
+  "name": "sidekick",
+  "version": "1.0.0",
+  "description": "Sidekick - a free text-message AI assistant (Google Voice + Hack Club AI)",
+  "type": "module",
+  "scripts": {
+    "auth": "node scripts/auth.js",
+    "once": "node src/run.js",
+    "loop": "node src/loop.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "googleapis": "^144.0.0",
+    "openai": "^4.77.0",
+    "playwright": "^1.49.0"
+  },
+  "devDependencies": {
+    "@google-cloud/local-auth": "^3.0.1"
+  }
+}
